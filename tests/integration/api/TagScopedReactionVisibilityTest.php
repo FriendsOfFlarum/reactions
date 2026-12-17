@@ -19,9 +19,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Psr\Http\Message\ResponseInterface;
 
 /**
- * Who reacted to a post is listed only where the actor may see reactions on that post's discussion,
- * following the same per-tag rules as the discussion's canSeeReactions attribute (with one known gap for
- * holders of the global permission, see the incomplete test).
+ * Who reacted to a post is listed only where the discussion's canSeeReactions attribute allows it.
  */
 class TagScopedReactionVisibilityTest extends TestCase
 {
@@ -46,20 +44,20 @@ class TagScopedReactionVisibilityTest extends TestCase
                 ['id' => 2, 'name' => 'Restricted', 'slug' => 'restricted', 'position' => 1, 'is_restricted' => true],
                 ['id' => 3, 'name' => 'Restricted with reactions', 'slug' => 'restricted-with-reactions', 'position' => 2, 'is_restricted' => true],
             ],
-            // 1: untagged, 2: open tag, 3: restricted tag that may be viewed, 4: restricted tag that grants reactions.
-            'discussions'    => [$discussion(1), $discussion(2), $discussion(3), $discussion(4)],
+            // 1: untagged, 2: open tag, 3: restricted tag that may be viewed, 4: restricted tag that grants reactions,
+            // 5: open tag and the granting tag, 6: both restricted tags.
+            'discussions'    => array_map($discussion, range(1, 6)),
             'discussion_tag' => [
                 ['discussion_id' => 2, 'tag_id' => 1],
                 ['discussion_id' => 3, 'tag_id' => 2],
                 ['discussion_id' => 4, 'tag_id' => 3],
+                ['discussion_id' => 5, 'tag_id' => 1],
+                ['discussion_id' => 5, 'tag_id' => 3],
+                ['discussion_id' => 6, 'tag_id' => 2],
+                ['discussion_id' => 6, 'tag_id' => 3],
             ],
-            'posts'          => [$post(1), $post(2), $post(3), $post(4)],
-            'post_reactions' => [
-                ['id' => 1, 'post_id' => 1, 'reaction_id' => 1, 'user_id' => 3],
-                ['id' => 2, 'post_id' => 2, 'reaction_id' => 1, 'user_id' => 3],
-                ['id' => 3, 'post_id' => 3, 'reaction_id' => 1, 'user_id' => 3],
-                ['id' => 4, 'post_id' => 4, 'reaction_id' => 1, 'user_id' => 3],
-            ],
+            'posts'          => array_map($post, range(1, 6)),
+            'post_reactions' => array_map(fn (int $id) => ['id' => $id, 'post_id' => $id, 'reaction_id' => 1, 'user_id' => 3], range(1, 6)),
             'group_permission' => [
                 ['permission' => 'tag2.viewForum', 'group_id' => Group::MEMBER_ID],
                 ['permission' => 'tag3.viewForum', 'group_id' => Group::MEMBER_ID],
@@ -73,7 +71,7 @@ class TagScopedReactionVisibilityTest extends TestCase
         $this->database()->table('group_permission')->insert(['permission' => 'discussion.canSeeReactions', 'group_id' => Group::MEMBER_ID]);
     }
 
-    protected function list(array $filter = [], int $authenticatedAs = 2): ResponseInterface
+    protected function list(array $filter = [], ?int $authenticatedAs = 2): ResponseInterface
     {
         return $this->send(
             $this->request('GET', '/api/post_reactions', ['authenticatedAs' => $authenticatedAs])
@@ -81,10 +79,7 @@ class TagScopedReactionVisibilityTest extends TestCase
         );
     }
 
-    /**
-     * The posts whose reactions are listed.
-     */
-    protected function listedPosts(array $filter = [], int $authenticatedAs = 2): array
+    protected function listedPosts(array $filter = [], ?int $authenticatedAs = 2): array
     {
         $response = $this->list($filter, $authenticatedAs);
 
@@ -99,14 +94,11 @@ class TagScopedReactionVisibilityTest extends TestCase
         return $posts;
     }
 
-    /**
-     * The discussions whose canSeeReactions attribute is true, for comparison.
-     */
     protected function discussionsAllowingReactions(int $authenticatedAs = 2): array
     {
         $allowed = [];
 
-        foreach ([1, 2, 3, 4] as $id) {
+        foreach (range(1, 6) as $id) {
             $response = $this->send($this->request('GET', "/api/discussions/$id", ['authenticatedAs' => $authenticatedAs]));
 
             $this->assertEquals(200, $response->getStatusCode(), (string) $response->getBody());
@@ -124,22 +116,15 @@ class TagScopedReactionVisibilityTest extends TestCase
     {
         $this->grantGlobally();
 
-        $this->assertEquals([1, 2, 4], $this->discussionsAllowingReactions());
-
-        // Holders of the global permission skip per-discussion scoping, as in core and Approval, because on
-        // Flarum 2.0 Tags' ability scoping drops untagged and unrestricted discussions for them. Until that
-        // is fixed in Tags, they also see reactions in restricted tags that do not grant the permission.
-        // Per post (the reactions modal), the policy still refuses them: see the 403 test below.
-        $this->markTestIncomplete('Waiting on Tags scoping global permissions by ability.');
-
-        $this->assertEquals([1, 2, 4], $this->listedPosts());
+        $this->assertEquals([1, 2, 4, 5], $this->discussionsAllowingReactions());
+        $this->assertEquals([1, 2, 4, 5], $this->listedPosts());
     }
 
     #[Test]
     public function without_the_global_permission_reactions_are_listed_only_in_restricted_tags_that_grant_it()
     {
-        $this->assertEquals([4], $this->discussionsAllowingReactions());
-        $this->assertEquals([4], $this->listedPosts());
+        $this->assertEquals([4, 5], $this->discussionsAllowingReactions());
+        $this->assertEquals([4, 5], $this->listedPosts());
     }
 
     #[Test]
@@ -180,18 +165,12 @@ class TagScopedReactionVisibilityTest extends TestCase
             ['permission' => 'tag3.discussion.canSeeReactions', 'group_id' => Group::GUEST_ID],
         ]);
 
-        $response = $this->send($this->request('GET', '/api/post_reactions'));
-
-        $this->assertEquals(200, $response->getStatusCode(), (string) $response->getBody());
-        $this->assertEquals(['4'], array_map(
-            fn (array $item) => $item['relationships']['post']['data']['id'],
-            json_decode((string) $response->getBody(), true)['data']
-        ));
+        $this->assertEquals([4, 5], $this->listedPosts([], null));
     }
 
     #[Test]
     public function an_admin_sees_every_reaction()
     {
-        $this->assertEquals([1, 2, 3, 4], $this->listedPosts([], 1));
+        $this->assertEquals([1, 2, 3, 4, 5, 6], $this->listedPosts([], 1));
     }
 }
