@@ -11,25 +11,33 @@
 
 namespace FoF\Reactions\Access;
 
+use Flarum\Discussion\Discussion;
 use Flarum\User\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 
 class ScopePostReactionVisibility
 {
     public function __invoke(User $actor, Builder $query): void
     {
-        // Filter to only reactions on posts that are visible
         $query->whereHas('post', function (Builder $query) use ($actor) {
             $query->whereVisibleTo($actor)
-                // Also check that the actor can see reactions on the discussion
-                ->whereHas('discussion', function (Builder $query) use ($actor) {
-                    $query->whereVisibleTo($actor);
+                ->whereIn('posts.discussion_id', function (QueryBuilder $query) use ($actor) {
+                    $query->select('discussions.id')
+                        ->from('discussions')
+                        ->where(function (QueryBuilder $query) use ($actor) {
+                            $scopes = function (QueryBuilder $query) use ($actor) {
+                                Discussion::query()->setQuery($query)->whereVisibleTo($actor, 'canSeeReactions');
+                            };
 
-                    // Check if user has the canSeeReactions permission
-                    if (!$actor->hasPermission('discussion.canSeeReactions')) {
-                        // If they don't have the global permission, hide all reactions
-                        $query->whereRaw('0 = 1');
-                    }
+                            // The seed decides the result when no extension scopes the ability per discussion:
+                            // the global permission then allows every discussion, and its absence none.
+                            if ($actor->hasPermission('discussion.canSeeReactions')) {
+                                $query->whereRaw('1 = 1')->where($scopes);
+                            } else {
+                                $query->whereRaw('1 = 0')->orWhere($scopes);
+                            }
+                        });
                 });
         });
     }
