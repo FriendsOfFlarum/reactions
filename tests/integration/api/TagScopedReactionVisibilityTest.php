@@ -56,8 +56,8 @@ class TagScopedReactionVisibilityTest extends TestCase
                 ['discussion_id' => 6, 'tag_id' => 2],
                 ['discussion_id' => 6, 'tag_id' => 3],
             ],
-            'posts'          => array_map($post, range(1, 6)),
-            'post_reactions' => array_map(fn (int $id) => ['id' => $id, 'post_id' => $id, 'reaction_id' => 1, 'user_id' => 3], range(1, 6)),
+            'posts'            => array_map($post, range(1, 6)),
+            'post_reactions'   => array_map(fn (int $id) => ['id' => $id, 'post_id' => $id, 'reaction_id' => 1, 'user_id' => 3], range(1, 6)),
             'group_permission' => [
                 ['permission' => 'tag2.viewForum', 'group_id' => Group::MEMBER_ID],
                 ['permission' => 'tag3.viewForum', 'group_id' => Group::MEMBER_ID],
