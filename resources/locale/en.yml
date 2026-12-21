@@ -3,8 +3,10 @@ fof-reactions:
     disabled-reaction: You can't use this reaction right now, please refresh the page
     warning: Your reaction was converted
     notification: '{username} reacted with {reaction} to your post'
+    message_notification: '{username} reacted with {reaction} to your message'
     settings:
         notify_post_reacted_label: Someone reacts to one of my posts
+        notify_message_reacted_label: Someone reacts to one of my messages
     reacting-own-post: You cannot react to your own post
     modal:
         title: Reactions
@@ -27,6 +29,7 @@ fof-reactions:
         react_posts_label: React to posts
         see_reactions_label: See who reacted on posts
         delete_post_reactions_label: Delete reactions on posts
+        react_messages_label: React to messages
 
     page:
       cdn:
@@ -67,7 +70,7 @@ fof-reactions:
         converted: "Successfully converted all {number} likes"
 
       settings:
-        react_own_posts_help: When enabled, subject to permission, users may react to their own posts on the forum. To prevent users reacting on their own posts, disable this setting.
+        react_own_posts_help: When enabled, subject to permission, users may react to their own posts on the forum, and to their own messages. To prevent users reacting on their own posts, disable this setting.
         react_own_posts_label: Users may react to their own posts,
         allow-anonymous: Allow anonymous(guest) reactions
         allow-anonymous-help: If enabled, guests and anonymous users will be able to react to posts. Note that anonymous reactions will not be linked to a user profile and will be aggregated in the reactions list.

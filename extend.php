@@ -17,6 +17,10 @@ use Flarum\Api\Resource;
 use Flarum\Api\Schema;
 use Flarum\Discussion\Discussion;
 use Flarum\Extend;
+use Flarum\Extension\Condition;
+use Flarum\Messages\Api\LoadLikedMessageSubjects;
+use Flarum\Messages\Api\Resource\DialogMessageResource;
+use Flarum\Messages\DialogMessage;
 use Flarum\Post\Event\Deleted;
 use Flarum\Post\Post;
 use Flarum\Realtime\Extend\Realtime as RealtimeExtend;
@@ -106,6 +110,50 @@ return [
         ->whenExtensionEnabled('flarum-audit', fn () => [
             (new \Flarum\Audit\Extend\Audit())
                 ->using(new AuditIntegration()),
+        ])
+        // Reactions on private messages. Their table and permission come from
+        // migrations that wait for flarum/messages to be enabled.
+        ->whenExtensionEnabled('flarum-messages', fn () => [
+            new Extend\ApiResource(Messages\Api\DialogMessageReactionResource::class),
+
+            (new Extend\ApiResource(DialogMessageResource::class))
+                ->fields(Messages\Api\DialogMessageReactionFields::class)
+                ->endpoints(Messages\Api\DialogMessageReactionEndpoints::class)
+                // Whether a member may react turns on whether they may reply in
+                // the conversation, which reads its members' groups.
+                ->endpoint([Endpoint\Show::class, Endpoint\Index::class], fn (Endpoint\Show|Endpoint\Index $endpoint) => $endpoint
+                    ->eagerLoad(['dialog.users.groups'])),
+
+            (new Extend\ApiResource(Resource\NotificationResource::class))
+                ->endpoint([Endpoint\Show::class, Endpoint\Index::class], fn (Endpoint\Show|Endpoint\Index $endpoint) => $endpoint
+                    // flarum/messages' loader for notifications about messages; it loads what is missing only.
+                    ->beforeSerialization(fn (Context $context, mixed $data) => resolve(LoadLikedMessageSubjects::class)($context, $data))),
+
+            (new Extend\ModelVisibility(Messages\DialogMessageReaction::class))
+                ->scope(Messages\Access\ScopeDialogMessageReactionVisibility::class),
+
+            (new Extend\Policy())
+                ->modelPolicy(DialogMessage::class, Messages\Access\DialogMessagePolicy::class),
+
+            (new Extend\SearchDriver(DatabaseSearchDriver::class))
+                ->addSearcher(Messages\DialogMessageReaction::class, Messages\Search\DialogMessageReactionSearcher::class)
+                ->addFilter(Messages\Search\DialogMessageReactionSearcher::class, Messages\Search\Filter\MessageFilter::class),
+
+            (new Extend\ThrottleApi())
+                ->set('fofMessageReactionTimeout', Messages\Api\DialogMessageReactionThrottler::class),
+
+            (new Extend\Notification())
+                ->type(Messages\Notification\MessageReactedBlueprint::class, ['alert']),
+
+            (new Extend\Event())
+                ->subscribe(Messages\Listener\SendNotificationWhenMessageReacted::class),
+        ])
+        ->when(Condition::extensionsEnabled(['flarum-messages', 'flarum-realtime']), fn () => [
+            (new RealtimeExtend())
+                ->broadcastDialogEvent(
+                    [Messages\Event\DialogMessageWasReacted::class, Messages\Event\DialogMessageWasUnreacted::class],
+                    fn ($event) => $event->message,
+                ),
         ]),
 
     (new Extend\Policy())

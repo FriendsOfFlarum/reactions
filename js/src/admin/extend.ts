@@ -32,5 +32,18 @@ export default [
       }),
       'moderate'
     )
+    .permission(
+      () =>
+        'flarum-messages' in flarum.extensions
+          ? {
+              icon: 'far fa-smile',
+              label: app.translator.trans('fof-reactions.admin.permissions.react_messages_label'),
+              permission: 'dialog.reactMessages',
+              allowGuest: false,
+            }
+          : null,
+      'start',
+      93
+    )
     .page(SettingsPage),
 ];
