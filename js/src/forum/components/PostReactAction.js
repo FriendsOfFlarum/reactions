@@ -17,6 +17,10 @@ export default class PostReactAction extends Component {
     this.updateChosenReaction();
   }
 
+  sendReaction(reaction) {
+    return (this.attrs.react || reactToPost)(this.post, reaction, this.loading);
+  }
+
   oncreate(vnode) {
     super.oncreate(vnode);
     if ('ontouchstart' in window) {
@@ -65,7 +69,8 @@ export default class PostReactAction extends Component {
     const canReact = this.post.canReact();
     const hasReacted = this.post.userReaction() && reactionCounts[this.post.userReaction()] > 0;
 
-    if (!canReact) return null;
+    // `allowUnreact`: a reaction can be taken back by someone who may no longer react.
+    if (!canReact && !(this.attrs.allowUnreact && hasReacted)) return null;
 
     if (hasReacted) {
       return <div className="Reactions">{this.unreactButton()}</div>;
@@ -130,7 +135,7 @@ export default class PostReactAction extends Component {
         title={app.translator.trans('fof-reactions.forum.unreact_button_label')}
         aria-label={app.translator.trans('fof-reactions.forum.unreact_button_label')}
         loading={this.loading[null]}
-        onclick={() => reactToPost(this.post, null, this.loading)}
+        onclick={() => this.sendReaction(null)}
       >
         <span className="Button-label">
           <svg class="button-react" width="20px" height="20px" viewBox="0 0 18 18">
@@ -160,7 +165,7 @@ export default class PostReactAction extends Component {
 
   react(reaction, e) {
     e.target.blur();
-    return reactToPost(this.post, reaction, this.loading);
+    return this.sendReaction(reaction);
   }
 
   updateChosenReaction() {

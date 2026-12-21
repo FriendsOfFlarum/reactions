@@ -24,5 +24,6 @@ class ResolverProvider extends AbstractServiceProvider
         // per API request inside the resolver, since a long-running process
         // serves many requests from this one instance.
         $this->container->singleton(ReactionCountResolver::class);
+        $this->container->singleton(\FoF\Reactions\Messages\ReactionCountResolver::class);
     }
 }

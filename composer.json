@@ -25,6 +25,7 @@
         "flarum/core": "^2.1.0"
     },
     "conflict": {
+        "flarum/messages": "<2.1.0",
         "flarum/tags": "<2.1.0-beta.5"
     },
     "authors": [
@@ -52,6 +53,7 @@
             "category": "feature",
             "optional-dependencies": [
                 "flarum/audit",
+                "flarum/messages",
                 "flarum/realtime"
             ],
             "icon": {
@@ -96,6 +98,7 @@
         "flarum/realtime": "^2.1.0",
         "flarum/testing": "^2.1.0",
         "flarum/likes": "^2.1.0",
+        "flarum/messages": "^2.1.0",
         "flarum/phpstan": "^2.1.0",
         "flarum/tags": "^2.1.0"
     },

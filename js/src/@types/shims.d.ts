@@ -22,3 +22,11 @@ declare module 'flarum/forum/models/Forum' {
     reactions(): Reaction[];
   }
 }
+
+declare module 'ext:flarum/messages/common/models/DialogMessage' {
+  export default interface DialogMessage {
+    reactionCounts(): Record<string, number> | undefined;
+    userReaction(): number | null | undefined;
+    canReact(): boolean | undefined;
+  }
+}

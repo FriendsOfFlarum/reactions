@@ -20,7 +20,8 @@ export default class PostReactionCounts extends Component {
         const reaction = app.store.getById('reactions', id);
         const count = reactionCounts[id];
 
-        if (count === 0) return;
+        // A reaction type added since the page loaded isn't in the store yet.
+        if (count === 0 || !reaction) return;
 
         const isActive = post.userReaction() == reaction.id();
         const spanClass = reaction.type() === 'icon' ? `${reaction.identifier()} emoji button-emoji reaction-icon` : '';
@@ -31,8 +32,8 @@ export default class PostReactionCounts extends Component {
             className: `Button Button--flat Button-emoji-parent ${isActive ? 'active' : ''}`,
             // Clicking an active reaction removes it; clicking another switches to it
             onclick: canReact
-              ? () => reactToPost(post, isActive ? null : reaction, this.loading)
-              : () => app.modal.show(() => import('./ReactionsModal'), { post }),
+              ? () => (this.attrs.react || reactToPost)(post, isActive ? null : reaction, this.loading)
+              : this.attrs.showReactions || (() => app.modal.show(() => import('./ReactionsModal'), { post })),
             'data-reaction': reaction.identifier(),
             loading: canReact ? this.loading[reaction.id()] : false,
             'aria-label': app.translator.trans('fof-reactions.forum.reacted_with_label', {

@@ -11,7 +11,8 @@
     "baseUrl": ".",
     "paths": {
       "flarum/*": ["../vendor/flarum/core/js/dist-typings/*"],
-      "ext:flarum/realtime/*": ["../vendor/flarum/realtime/js/dist-typings/*"]
+      "ext:flarum/realtime/*": ["../vendor/flarum/realtime/js/dist-typings/*"],
+      "ext:flarum/messages/*": ["../vendor/flarum/messages/js/dist-typings/*"]
     },
     "resolveJsonModule": true
   }

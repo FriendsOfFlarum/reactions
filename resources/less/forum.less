@@ -214,3 +214,14 @@
     }
 }
 
+
+// Messages float their actions at the end of the line, so the picker opens towards the start.
+.Message .Reactions .CommentPost--Reactions {
+    left: auto !important;
+    right: 0;
+
+    [dir="rtl"] & {
+        left: 0 !important;
+        right: auto;
+    }
+}
