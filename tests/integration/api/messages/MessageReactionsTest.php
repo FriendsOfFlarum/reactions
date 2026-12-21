@@ -309,6 +309,7 @@ class MessageReactionsTest extends TestCase
         $this->react(201, 3, 1);
         $this->assertEquals([[3, $first, false], [3, $second, true]], $alerts());
     }
+
     #[Test]
     public function a_reaction_can_be_taken_back_without_the_permission_to_react(): void
     {

@@ -22,13 +22,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * A member's reaction to a message, with flarum/messages enabled. One per
  * member and message: unreacting deletes it.
  *
- * @property int $id
- * @property int $dialog_message_id
- * @property int $user_id
- * @property int $reaction_id
+ * @property int                $id
+ * @property int                $dialog_message_id
+ * @property int                $user_id
+ * @property int                $reaction_id
  * @property DialogMessage|null $message
- * @property User|null $user
- * @property Reaction|null $reaction
+ * @property User|null          $user
+ * @property Reaction|null      $reaction
  */
 class DialogMessageReaction extends AbstractModel
 {
