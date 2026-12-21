@@ -99,6 +99,6 @@
         "flarum/phpstan": "^2.1.0",
         "flarum/tags": "^2.1.0"
     },
-    "minimum-stability": "beta",
+    "minimum-stability": "dev",
     "prefer-stable": true
 }
