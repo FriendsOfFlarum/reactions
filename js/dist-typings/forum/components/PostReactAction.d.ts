@@ -3,12 +3,13 @@ export default class PostReactAction extends Component<any, undefined> {
     oninit(vnode: any): void;
     post: any;
     loading: {} | undefined;
+    sendReaction(reaction: any): any;
     oncreate(vnode: any): void;
     getReactions(): ItemList<any>;
     view(): JSX.Element | null;
     reactButton(): JSX.Element;
     unreactButton(): JSX.Element;
-    react(reaction: any, e: any): number | Promise<void> | undefined;
+    react(reaction: any, e: any): any;
     updateChosenReaction(): any;
     reaction: any;
 }
