@@ -6,6 +6,7 @@ export default class PostReaction extends Model {
     userId(): number;
     postId(): number;
     reactionId(): number;
+    reactedAt(): Date | null | undefined;
     user(): () => false | User;
     post(): () => false | Post;
 }
