@@ -15,6 +15,7 @@ use Flarum\Api\Endpoint;
 use Flarum\Api\Resource;
 use Flarum\Api\Schema;
 use Flarum\Api\Sort\SortColumn;
+use Flarum\Settings\SettingsRepositoryInterface;
 use FoF\Reactions\PostReaction;
 
 /**
@@ -22,6 +23,11 @@ use FoF\Reactions\PostReaction;
  */
 class PostReactionResource extends Resource\AbstractDatabaseResource
 {
+    public function __construct(
+        protected SettingsRepositoryInterface $settings
+    ) {
+    }
+
     public function type(): string
     {
         return 'post_reactions';
@@ -48,6 +54,11 @@ class PostReactionResource extends Resource\AbstractDatabaseResource
             Schema\Integer::make('userId'),
             Schema\Integer::make('postId'),
             Schema\Integer::make('reactionId'),
+            // A user's row for a post is reused when they switch or react again, so created_at can predate this reaction.
+            Schema\DateTime::make('reactedAt')
+                ->property('updated_at')
+                ->nullable()
+                ->visible(fn () => (bool) $this->settings->get('fof-reactions.showReactionTimes')),
 
             Schema\Relationship\ToOne::make('reaction')
                 ->includable()

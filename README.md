@@ -7,6 +7,7 @@ A [Flarum](http://flarum.org) extension. A Flarum extension that adds reactions 
 - Just click the react button when hovering over a post, and choose the reaction!
 - Custom reactions can be easily added via the admin page
 - Integration with `flarum/likes` and `fof/gamification`
+- See who reacted to a post and when; the times can be turned off in the extension's settings
 - Optional `flarum/audit` integration: logs changes to the reaction types and moderators removing reactions from posts
 - Optional `flarum/messages` integration: members react to messages in their conversations, see who reacted, and are alerted when someone reacts to theirs. Grant it with the "React to messages" permission (Members have it to begin with). The table and permission are added when `flarum/messages` is enabled, whether before or after this extension.
 

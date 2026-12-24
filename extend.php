@@ -87,6 +87,7 @@ return [
     (new Extend\Settings())
         ->default('fof-reactions.react_own_post', false)
         ->default('fof-reactions.anonymousReactions', false)
+        ->default('fof-reactions.showReactionTimes', true)
         ->serializeToForum('fofReactionsAllowAnonymous', 'fof-reactions.anonymousReactions', 'boolVal')
         ->serializeToForum('fofReactionsCdnUrl', 'fof-reactions.cdnUrl', 'strval'),
 

@@ -5,6 +5,7 @@ import Avatar from 'flarum/common/components/Avatar';
 import username from 'flarum/common/helpers/username';
 import Link from 'flarum/common/components/Link';
 import ReactionComponent from '../../common/components/ReactionComponent';
+import ReactionTime from './ReactionTime';
 import groupBy from '../utils/groupBy';
 import type Mithril from 'mithril';
 import PostReaction from '../models/PostReaction';
@@ -161,6 +162,7 @@ export default class ReactionsModal extends Modal<ReactionsModalAttrs, Reactions
                 <Avatar user={user} loading="lazy" />
                 <span className="ReactionsModal-username">{username(user)}</span>
               </Link>
+              <ReactionTime reaction={app.store.getById<PostReaction>('post_reactions', postReactionId)} />
               {canDeleteReaction(user) && (
                 <Tooltip text={app.translator.trans('fof-reactions.forum.modal.remove_user_reaction')}>
                   <Button

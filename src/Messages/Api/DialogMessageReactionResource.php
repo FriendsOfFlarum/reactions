@@ -14,6 +14,7 @@ namespace FoF\Reactions\Messages\Api;
 use Flarum\Api\Endpoint;
 use Flarum\Api\Resource\AbstractDatabaseResource;
 use Flarum\Api\Schema;
+use Flarum\Settings\SettingsRepositoryInterface;
 use FoF\Reactions\Messages\DialogMessageReaction;
 
 /**
@@ -21,6 +22,11 @@ use FoF\Reactions\Messages\DialogMessageReaction;
  */
 class DialogMessageReactionResource extends AbstractDatabaseResource
 {
+    public function __construct(
+        protected SettingsRepositoryInterface $settings
+    ) {
+    }
+
     public function type(): string
     {
         return 'dialog-message-reactions';
@@ -47,6 +53,11 @@ class DialogMessageReactionResource extends AbstractDatabaseResource
             Schema\Integer::make('userId')->property('user_id'),
             Schema\Integer::make('dialogMessageId')->property('dialog_message_id'),
             Schema\Integer::make('reactionId')->property('reaction_id'),
+            // Switching reaction keeps the row, so created_at can predate this reaction.
+            Schema\DateTime::make('reactedAt')
+                ->property('updated_at')
+                ->nullable()
+                ->visible(fn () => (bool) $this->settings->get('fof-reactions.showReactionTimes')),
 
             Schema\Relationship\ToOne::make('reaction')
                 ->includable()

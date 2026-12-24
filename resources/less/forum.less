@@ -162,9 +162,11 @@
 
     &-users {
         list-style: none;
-        padding-left: 12px;
-        margin: 0 0 0 4px;
-        border-left: 1px dotted var(--muted-color);
+        padding: 0;
+        padding-inline-start: 12px;
+        margin: 0;
+        margin-inline-start: 4px;
+        border-inline-start: 1px dotted var(--muted-color);
 
     }
 
@@ -183,6 +185,7 @@
             align-items: center;
             gap: 10px;
             flex: 1;
+            min-width: 0;
             color: var(--text-color);
             text-decoration: none;
 
@@ -195,6 +198,19 @@
             .Avatar--size(24px);
             flex-shrink: 0;
         }
+    }
+
+    &-username {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    &-time {
+        flex-shrink: 0;
+        margin-inline: 10px;
+        color: var(--muted-color);
+        font-size: 12px;
+        white-space: nowrap;
     }
 
     &-anonymous {
