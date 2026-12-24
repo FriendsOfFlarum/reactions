@@ -9,12 +9,13 @@ const getEmoji = (identifier) => entries.find(([, value]) => value.includes(iden
 const toUnicodeEmoji = (codePoint) => String.fromCodePoint(...codePoint.split('-').map((e) => `0x${e}`));
 
 const emojiCache = new Map();
-const fuzzySet = new FuzzySet(shortnames);
+let fuzzySet;
 
 export const TWEMOJI_VERSION = '16.0.1';
 export const DEFAULT_CDN_URL = 'https://cdnjs.cloudflare.com/ajax/libs/twemoji/[twemoji]/72x72/[codepoint].png';
 
 const search = (query) => {
+  fuzzySet ??= new FuzzySet(shortnames);
   const results = fuzzySet.get(query);
 
   if (!results) return null;
