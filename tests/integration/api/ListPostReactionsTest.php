@@ -285,4 +285,83 @@ class ListPostReactionsTest extends TestCase
         // User without permission sees no reactions due to visibility scoping
         $this->assertEquals(0, count($responseData['data']));
     }
+
+    /**
+     * What the reactions modal of post 1 loads, for a user who may see who reacted.
+     *
+     * @return list<array<string, mixed>>
+     */
+    protected function reactionsInModal(): array
+    {
+        $response = $this->send(
+            $this->request('GET', '/api/post_reactions', ['authenticatedAs' => 2])
+                ->withQueryParams(['include' => 'user,reaction', 'filter' => ['post' => '1']])
+        );
+
+        $this->assertEquals(200, $response->getStatusCode(), (string) $response->getBody());
+
+        return json_decode((string) $response->getBody(), true)['data'];
+    }
+
+    #[Test]
+    public function a_reaction_tells_when_it_was_last_changed()
+    {
+        $this->app();
+
+        // User 2 reacted in 2024 and switched to another reaction in 2026.
+        $this->database()->table('post_reactions')->where('id', 1)->update([
+            'created_at' => '2024-03-02 18:42:00',
+            'updated_at' => '2026-11-14 09:30:00',
+        ]);
+
+        $data = $this->reactionsInModal();
+
+        $this->assertEquals(1, $data[0]['id']);
+        $this->assertEquals('2026-11-14T09:30:00+00:00', $data[0]['attributes']['reactedAt']);
+    }
+
+    #[Test]
+    public function reaction_times_are_left_out_when_the_forum_turns_them_off()
+    {
+        $this->setting('fof-reactions.showReactionTimes', false);
+
+        $data = $this->reactionsInModal();
+
+        $this->assertCount(4, $data);
+        $this->assertArrayNotHasKey('reactedAt', $data[0]['attributes']);
+    }
+
+    #[Test]
+    public function a_reaction_from_before_times_were_recorded_has_no_time()
+    {
+        $data = $this->reactionsInModal();
+
+        $this->assertArrayHasKey('reactedAt', $data[0]['attributes']);
+        $this->assertNull($data[0]['attributes']['reactedAt']);
+    }
+
+    #[Test]
+    public function reacting_again_after_removing_a_reaction_shows_the_new_time()
+    {
+        $this->app();
+
+        // User 6 removed the reaction they gave in 2024; the row stays, without a reaction.
+        $this->database()->table('post_reactions')->where('id', 5)->update([
+            'created_at' => '2024-03-02 18:42:00',
+            'updated_at' => '2024-03-05 08:00:00',
+        ]);
+
+        $before = Carbon::now()->startOfSecond();
+
+        $response = $this->send($this->request('PATCH', '/api/posts/1', [
+            'authenticatedAs' => 6,
+            'json'            => ['data' => ['type' => 'posts', 'id' => '1', 'attributes' => ['reaction' => '2']]],
+        ]));
+        $this->assertEquals(200, $response->getStatusCode(), (string) $response->getBody());
+
+        $data = $this->reactionsInModal();
+        $row = array_column($data, null, 'id')[5];
+
+        $this->assertTrue($before->lte(Carbon::parse($row['attributes']['reactedAt'])), $row['attributes']['reactedAt']);
+    }
 }

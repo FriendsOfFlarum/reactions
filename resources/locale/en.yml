@@ -74,6 +74,8 @@ fof-reactions:
         react_own_posts_label: Users may react to their own posts,
         allow-anonymous: Allow anonymous(guest) reactions
         allow-anonymous-help: If enabled, guests and anonymous users will be able to react to posts. Note that anonymous reactions will not be linked to a user profile and will be aggregated in the reactions list.
+        show-reaction-times: Show when people reacted
+        show-reaction-times-help: Shows the time next to each name in the list of who reacted, to everyone who may see that list. Reactions from before times were recorded have none.
         integrations:
           legend: Integrations
           warning: The same reaction <strong>cannot</strong> be converted to a like <strong>and</strong> an upvote

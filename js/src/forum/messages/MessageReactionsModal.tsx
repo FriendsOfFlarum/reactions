@@ -10,6 +10,7 @@ import type Mithril from 'mithril';
 import type User from 'flarum/common/models/User';
 import type DialogMessage from 'ext:flarum/messages/common/models/DialogMessage';
 import ReactionComponent from '../../common/components/ReactionComponent';
+import ReactionTime from '../components/ReactionTime';
 import type Reaction from '../../common/models/Reaction';
 import type DialogMessageReaction from './DialogMessageReaction';
 import groupBy from '../utils/groupBy';
@@ -95,6 +96,7 @@ export default class MessageReactionsModal extends Modal<MessageReactionsModalAt
                         <Avatar user={user} loading="lazy" />
                         <span className="ReactionsModal-username">{username(user)}</span>
                       </Link>
+                      <ReactionTime reaction={row} />
                     </li>
                   ) : null;
                 })}

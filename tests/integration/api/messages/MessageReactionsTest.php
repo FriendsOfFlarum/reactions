@@ -199,6 +199,39 @@ class MessageReactionsTest extends TestCase
         $this->assertEquals([[3, 2], [4, 1]], array_map(fn ($row) => [$row['attributes']['userId'], $row['attributes']['reactionId']], $data));
     }
 
+    /** @return array<string, mixed> The attributes of Alice's reaction to Bob's message, as Bob sees them. */
+    protected function reactionSeenByBob(): array
+    {
+        $this->react(201, 3);
+
+        $this->database()->table('dialog_message_reactions')->update([
+            'created_at' => '2026-03-02 18:42:00',
+            'updated_at' => '2026-11-14 09:30:00',
+        ]);
+
+        $response = $this->send($this->request('GET', '/api/dialog-message-reactions', ['authenticatedAs' => 4])
+            ->withQueryParams(['filter' => ['message' => '201']]));
+
+        $data = json_decode((string) $response->getBody(), true)['data'];
+        $this->assertCount(1, $data);
+
+        return $data[0]['attributes'];
+    }
+
+    #[Test]
+    public function a_message_reaction_tells_when_it_was_last_changed(): void
+    {
+        $this->assertEquals('2026-11-14T09:30:00+00:00', $this->reactionSeenByBob()['reactedAt']);
+    }
+
+    #[Test]
+    public function message_reaction_times_are_left_out_when_the_forum_turns_them_off(): void
+    {
+        $this->setting('fof-reactions.showReactionTimes', false);
+
+        $this->assertArrayNotHasKey('reactedAt', $this->reactionSeenByBob());
+    }
+
     #[Test]
     public function notices_deleted_messages_and_departed_members_cannot_be_reacted_to(): void
     {

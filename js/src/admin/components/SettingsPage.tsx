@@ -14,7 +14,7 @@ import type Reaction from '../../common/models/Reaction';
 
 export default class SettingsPage extends ExtensionPage {
   fields: string[] = ['convertToUpvote', 'convertToDownvote', 'convertToLike', 'cdnUrl'];
-  switches: string[] = ['react_own_post', 'anonymousReactions'];
+  switches: string[] = ['react_own_post', 'anonymousReactions', 'showReactionTimes'];
   values: Record<string, Stream<string | boolean>> = {};
   reactions!: Reaction[];
   settingsPrefix: string = 'fof-reactions';
@@ -212,6 +212,16 @@ export default class SettingsPage extends ExtensionPage {
                     {app.translator.trans('fof-reactions.admin.page.settings.allow-anonymous')}
                   </Switch>
                   <div className="helpText">{app.translator.trans('fof-reactions.admin.page.settings.allow-anonymous-help')}</div>
+                </div>
+                <div>
+                  <Switch
+                    state={this.values.showReactionTimes() as boolean}
+                    onchange={(val: boolean) => this.values.showReactionTimes(val)}
+                    className="reactions-settings-switch"
+                  >
+                    {app.translator.trans('fof-reactions.admin.page.settings.show-reaction-times')}
+                  </Switch>
+                  <div className="helpText">{app.translator.trans('fof-reactions.admin.page.settings.show-reaction-times-help')}</div>
                 </div>
               </div>
             </fieldset>

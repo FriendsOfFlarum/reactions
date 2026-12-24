@@ -19,6 +19,10 @@ export default class PostReaction extends Model {
     return Model.attribute<number>('reactionId').call(this);
   }
 
+  reactedAt() {
+    return Model.attribute('reactedAt', Model.transformDate).call(this);
+  }
+
   user() {
     return Model.hasOne<User>('user');
   }
