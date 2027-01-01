@@ -45,5 +45,34 @@ export default [
       'start',
       93
     )
+    .section(() => ({
+      id: 'limits',
+      icon: 'fas fa-stopwatch',
+      label: app.translator.trans('fof-reactions.admin.page.settings.limits.legend'),
+      description: app.translator.trans('fof-reactions.admin.page.settings.limits.help', {
+        permission: app.translator.trans('core.admin.permissions.post_without_throttle_label'),
+      }),
+    }))
+    .setting(
+      () => ({
+        setting: 'fof-reactions.memberReactionLimit',
+        section: 'limits',
+        type: 'number',
+        min: 0,
+        label: app.translator.trans('fof-reactions.admin.page.settings.limits.member-label'),
+      }),
+      20
+    )
+    .setting(
+      () => ({
+        setting: 'fof-reactions.guestReactionLimit',
+        section: 'limits',
+        type: 'number',
+        min: 0,
+        label: app.translator.trans('fof-reactions.admin.page.settings.limits.guest-label'),
+        help: app.translator.trans('fof-reactions.admin.page.settings.limits.guest-help'),
+      }),
+      10
+    )
     .page(SettingsPage),
 ];
