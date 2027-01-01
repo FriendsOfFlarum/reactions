@@ -79,6 +79,23 @@ class ReactTest extends TestCase
     }
 
     #[Test]
+    public function a_guest_can_react_and_unreact_while_realtime_is_enabled()
+    {
+        $this->extension('flarum-realtime');
+        $this->setting('fof-reactions.anonymousReactions', true);
+
+        $request = $this->requestWithCsrfToken($this->request('PATCH', '/api/posts/1'));
+
+        // The same reaction again, from the same session, takes it back.
+        foreach ([1, 0] as $count) {
+            $response = $this->send($this->requestWithJsonBody($request, ['data' => ['attributes' => ['reaction' => '1']]]));
+
+            $this->assertEquals(200, $response->getStatusCode(), (string) $response->getBody());
+            $this->assertEquals($count, json_decode((string) $response->getBody(), true)['data']['attributes']['reactionCounts'][1]);
+        }
+    }
+
+    #[Test]
     #[DataProvider('allowedUsersToReact')]
     public function can_react_to_a_post_if_allowed(int $postId, ?int $authenticatedAs, int $reactionId, string $message, ?bool $canReactOwnPost = null, ?bool $guestReactionsEnabled = null)
     {

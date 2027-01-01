@@ -14,11 +14,13 @@ namespace FoF\Reactions\tests\integration\api;
 use Flarum\Post\Post;
 use Flarum\Realtime\Push\RealtimeRegistry;
 use Flarum\Testing\integration\TestCase;
+use Flarum\User\Guest;
 use Flarum\User\User;
 use FoF\Reactions\Event\PostReactionDeleted;
 use FoF\Reactions\Event\PostReactionsCleared;
 use FoF\Reactions\Event\PostWasReacted;
 use FoF\Reactions\Event\PostWasUnreacted;
+use FoF\Reactions\PostAnonymousReaction;
 use FoF\Reactions\PostReaction;
 use FoF\Reactions\Reaction;
 use PHPUnit\Framework\Attributes\Test;
@@ -56,6 +58,26 @@ class RealtimeTest extends TestCase
         foreach ([PostWasReacted::class, PostWasUnreacted::class] as $event) {
             $this->assertArrayHasKey($event, $broadcasts);
             $this->assertSame('reactionMutation', $broadcasts[$event]['eventName']);
+        }
+    }
+
+    #[Test]
+    public function a_reaction_is_broadcast_with_its_member_as_actor_and_a_guests_without_one(): void
+    {
+        $broadcasts = $this->broadcastsByEvent();
+
+        $post = new Post();
+        $reaction = new Reaction();
+
+        foreach ([[new User(), new PostReaction()], [new Guest(), new PostAnonymousReaction()]] as [$user, $postReaction]) {
+            $events = [
+                new PostWasReacted($post, $postReaction, $user, $reaction),
+                new PostWasUnreacted($post, $postReaction, $user),
+            ];
+
+            foreach ($events as $event) {
+                $this->assertSame($user instanceof Guest ? null : $user, ($broadcasts[$event::class]['getActor'])($event));
+            }
         }
     }
 
