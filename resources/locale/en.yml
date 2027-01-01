@@ -75,6 +75,12 @@ fof-reactions:
         allow-anonymous-help: If enabled, guests and anonymous users will be able to react to posts. Note that anonymous reactions will not be linked to a user profile and will be aggregated in the reactions list.
         show-reaction-times: Show when people reacted
         show-reaction-times-help: Shows the time next to each name in the list of who reacted, to everyone who may see that list. Reactions from before times were recorded have none.
+        limits:
+          legend: Limits
+          help: How often someone may react to posts. Changing or taking back a reaction under a post counts too. Enter 0 for no limit. Groups with the "{permission}" permission aren't limited.
+          member-label: Reactions per minute for each member
+          guest-label: Reactions per minute for each guest
+          guest-help: Applies when anonymous reactions are allowed. Guests are told apart by IP address, so people on the same network share this limit. If the forum is behind a proxy that hides visitors' addresses, all guests share it.
         integrations:
           legend: Integrations
           warning: The same reaction <strong>cannot</strong> be converted to a like <strong>and</strong> an upvote

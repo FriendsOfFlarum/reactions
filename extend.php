@@ -88,8 +88,13 @@ return [
         ->default('fof-reactions.react_own_post', false)
         ->default('fof-reactions.anonymousReactions', false)
         ->default('fof-reactions.showReactionTimes', true)
+        ->default('fof-reactions.memberReactionLimit', 30)
+        ->default('fof-reactions.guestReactionLimit', 30)
         ->serializeToForum('fofReactionsAllowAnonymous', 'fof-reactions.anonymousReactions', 'boolVal')
         ->serializeToForum('fofReactionsCdnUrl', 'fof-reactions.cdnUrl', 'strval'),
+
+    (new Extend\ThrottleApi())
+        ->set('fofPostReactionLimit', Api\PostReactionThrottler::class),
 
     (new Extend\Conditional())
         ->whenExtensionEnabled('flarum-realtime', fn () => [

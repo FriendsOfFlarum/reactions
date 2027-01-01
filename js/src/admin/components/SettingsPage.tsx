@@ -225,6 +225,7 @@ export default class SettingsPage extends ExtensionPage {
                 </div>
               </div>
             </fieldset>
+            {this.settingsSections().toArray()}
             {(this.isExtEnabled('fof-gamification') || this.isExtEnabled('flarum-likes')) && (
               <fieldset class="Reaction-settings">
                 <legend>{app.translator.trans('fof-reactions.admin.page.settings.integrations.legend')}</legend>
@@ -316,7 +317,7 @@ export default class SettingsPage extends ExtensionPage {
     const fieldsCheck = this.fields.some((key) => this.values[key]() !== (app.data.settings[this.addPrefix(key)] || ''));
     const switchesCheck = this.switches.some((key) => this.values[key]() !== app.data.settings[this.addPrefix(key)]);
 
-    return fieldsCheck || switchesCheck ? 1 : 0;
+    return fieldsCheck || switchesCheck || super.isChanged() ? 1 : 0;
   }
 
   addReaction(): void {
@@ -417,7 +418,7 @@ export default class SettingsPage extends ExtensionPage {
   }
 
   prepareSubmissionData(): Record<string, string | boolean> {
-    const settings: Record<string, string | boolean> = {};
+    const settings: Record<string, string | boolean> = this.dirty();
 
     this.switches.forEach((key) => (settings[this.addPrefix(key)] = this.values[key]() as boolean));
     this.fields.forEach((key) => (settings[this.addPrefix(key)] = this.values[key]() as string));
