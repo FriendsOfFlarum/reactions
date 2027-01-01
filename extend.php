@@ -97,7 +97,8 @@ return [
                 ->broadcastModelEvent(
                     [Event\PostWasReacted::class, Event\PostWasUnreacted::class],
                     fn ($event) => $event->post,
-                    fn ($event) => $event->user,
+                    // The broadcast is queued, and a guest has no row for the job to load them from.
+                    fn ($event) => $event->user->isGuest() ? null : $event->user,
                     'reactionMutation'
                 )
                 // Reactions removed through the reactions modal, by a moderator or their owner.
