@@ -81,7 +81,7 @@ export default class PostReactAction extends Component {
         <div className="Reactions--react">
           {this.reactButton()}
 
-          <div className="CommentPost--Reactions" style={this.post.number() === 1 ? '' : 'left: -28%;'}>
+          <div className="CommentPost--Reactions">
             <ul className="Reactions--Ul">{listItems(this.getReactions().toArray())}</ul>
           </div>
         </div>
