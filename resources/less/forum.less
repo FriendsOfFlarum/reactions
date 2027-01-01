@@ -62,9 +62,9 @@
         z-index: 1030;
         padding: 8px 0;
         margin: 7px 0;
-        left: auto;
+        // The actions sit at the end of the line, so the picker opens towards the start.
+        inset-inline-end: 0;
         bottom: 100%;
-        top: auto;
 
         border-radius: 4px;
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
@@ -96,6 +96,11 @@
     .Reactions--react {
         display: inline-block;
         position: relative;
+
+        // Opens from the end of the whole row of actions instead, so it fits however many there are.
+        @media @phone {
+            position: static;
+        }
 
         &:hover .CommentPost--Reactions {
             visibility: visible;
@@ -227,17 +232,5 @@
         color: var(--muted-color);
         font-size: 13px;
         font-style: italic;
-    }
-}
-
-
-// Messages float their actions at the end of the line, so the picker opens towards the start.
-.Message .Reactions .CommentPost--Reactions {
-    left: auto !important;
-    right: 0;
-
-    [dir="rtl"] & {
-        left: 0 !important;
-        right: auto;
     }
 }
