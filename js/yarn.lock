@@ -537,13 +537,6 @@
   dependencies:
     "@babel/helper-plugin-utils" "^7.29.7"
 
-"@babel/plugin-transform-object-assign@^7.27.1":
-  version "7.29.7"
-  resolved "https://registry.yarnpkg.com/@babel/plugin-transform-object-assign/-/plugin-transform-object-assign-7.29.7.tgz#a107a36155d7eaad917cd214668955605a5decbf"
-  integrity sha512-sdsm7VWuENjoL6XuuBXKIA7kvRjMICwu+dKewTNFKErSYNKi8+9H8xT5z+HT2R67CmAYx7aM1j2MBhC2HzgZdA==
-  dependencies:
-    "@babel/helper-plugin-utils" "^7.29.7"
-
 "@babel/plugin-transform-object-rest-spread@^7.29.7":
   version "7.29.7"
   resolved "https://registry.yarnpkg.com/@babel/plugin-transform-object-rest-spread/-/plugin-transform-object-rest-spread-7.29.7.tgz#e0d5060241803922c545676613cc8acbbda0d266"
@@ -1743,13 +1736,12 @@ flarum-tsconfig@^2.0.0:
     "@types/throttle-debounce" "^2.1.0"
     dayjs "^1.10.4"
 
-flarum-webpack-config@^3.1.2:
-  version "3.1.2"
-  resolved "https://registry.yarnpkg.com/flarum-webpack-config/-/flarum-webpack-config-3.1.2.tgz#e2d14884ea264728878b643830a8010308c0db72"
-  integrity sha512-KRtIidLpXJXTeDn+01DyVqabiGXSS0k2o9hGQW0qglNuNIyuTHG3Hr9Xw0Mi0sDrCz5t/X0GRsFPzCE1P7fflA==
+flarum-webpack-config@^3.1.4:
+  version "3.1.4"
+  resolved "https://registry.yarnpkg.com/flarum-webpack-config/-/flarum-webpack-config-3.1.4.tgz#541ba1e19bd35e2190ef616396c4b1cca5d963cd"
+  integrity sha512-tQANzlQalgbctoK6k3ycz9U2xE0Gxd2MqkNht3Yfz9TRrEeOtCPfKe/pTLdFc901Ur51gWhC7tm2XnIHS9rpOA==
   dependencies:
     "@babel/core" "^7.29.6"
-    "@babel/plugin-transform-object-assign" "^7.27.1"
     "@babel/plugin-transform-react-jsx" "^7.28.6"
     "@babel/plugin-transform-runtime" "^7.29.0"
     "@babel/preset-env" "^7.29.2"
