@@ -20,7 +20,9 @@ use Flarum\Likes\Event\PostWasUnliked;
 use Flarum\Locale\TranslatorInterface;
 use Flarum\Post\Post;
 use Flarum\Settings\SettingsRepositoryInterface;
-use FoF\Gamification\Listeners\SaveVotesToDatabase;
+use Flarum\User\User;
+use FoF\Gamification\Api\PostResourceFields as GamificationPostFields;
+use FoF\Gamification\Vote;
 use FoF\Reactions\Event\PostWasReacted;
 use FoF\Reactions\Event\PostWasUnreacted;
 use FoF\Reactions\Event\WillReactToPost;
@@ -70,28 +72,25 @@ class PostResourceFields
                 $this->events->dispatch(new WillReactToPost($post, $actor, $reaction));
             }
 
-            $gamification = $this->extensions->isEnabled('fof-gamification');
             $likes = $this->extensions->isEnabled('flarum-likes');
 
-            $gamificationUpvote = $this->settings->get('fof-reactions.convertToUpvote');
-            $gamificationDownvote = $this->settings->get('fof-reactions.convertToDownvote');
+            // The actor's one row for this post, backed by a unique index on these columns.
+            $key = $actor->isGuest()
+                ? ['post_id' => $post->id, 'guest_id' => $context->request->getAttribute('session')?->getId()]
+                : ['post_id' => $post->id, 'user_id' => $actor->id];
 
-            if ($gamification && class_exists(SaveVotesToDatabase::class) && $reaction && $reaction->identifier == $gamificationUpvote) {
-                resolve(SaveVotesToDatabase::class)->vote(
-                    $post,
-                    false,
-                    true,
-                    $actor,
-                    $post->user
-                );
-            } elseif ($gamification && class_exists(SaveVotesToDatabase::class) && $reaction && $reaction->identifier == $gamificationDownvote) {
-                resolve(SaveVotesToDatabase::class)->vote(
-                    $post,
-                    true,
-                    false,
-                    $actor,
-                    $post->user
-                );
+            $query = $actor->isGuest() ? PostAnonymousReaction::query() : PostReaction::query();
+
+            /** @var PostReaction|PostAnonymousReaction|null $postReaction */
+            $postReaction = (clone $query)->where($key)->first();
+
+            // Choosing the plain reaction they already have removes it, even where it is mapped to a vote.
+            $vote = $reaction && $postReaction?->reaction_id != $reaction->id ? $this->voteFor($reaction, $post, $actor) : null;
+
+            if ($vote) {
+                if ($this->castVote($vote, $reaction, $post, $actor)) {
+                    $this->removeReaction($postReaction, $post, $actor);
+                }
             } elseif ($likes && $reaction && $reaction->identifier == $this->settings->get('fof-reactions.convertToLike') && !$actor->isGuest() && $actor->can('like', $post)) {
                 // Only a registered user who may like the post gets a like; anyone else gets the plain
                 // reaction below. Guests are checked separately because they can be granted the like
@@ -113,27 +112,10 @@ class PostResourceFields
                     $this->events->dispatch(new PostWasLiked($post, $actor));
                 }
             } else {
-                // The actor's one row for this post, backed by a unique index on these columns.
-                $key = $actor->isGuest()
-                    ? ['post_id' => $post->id, 'guest_id' => $context->request->getAttribute('session')?->getId()]
-                    : ['post_id' => $post->id, 'user_id' => $actor->id];
-
-                $query = $actor->isGuest() ? PostAnonymousReaction::query() : PostReaction::query();
-
-                /** @var PostReaction|PostAnonymousReaction|null $postReaction */
-                $postReaction = (clone $query)->where($key)->first();
-
                 $removeReaction = is_null($reactionId) || ($postReaction && $postReaction->reaction_id == $reactionId);
 
                 if ($removeReaction) {
-                    // An unreact keeps the row with a null reaction_id, so a repeated unreact finds it again.
-                    // Only a reaction that was actually there is removed and dispatched.
-                    if ($postReaction && $postReaction->reaction_id !== null) {
-                        $postReaction->reaction_id = null;
-                        $postReaction->save();
-
-                        $this->events->dispatch(new PostWasUnreacted($post, $postReaction, $actor));
-                    }
+                    $this->removeReaction($postReaction, $post, $actor);
                 } else {
                     $this->validateReaction($reaction, $reactionId);
 
@@ -157,6 +139,75 @@ class PostResourceFields
             // Reactions for this post changed in this request; drop any memoized
             // counts/userReaction so the response reflects the new state.
             $this->resolver->forget($post->id, $context->request);
+        }
+    }
+
+    /**
+     * The vote this reaction is mapped to, or null where the actor couldn't cast it with
+     * fof/gamification's own buttons, which are hidden from those who can't see votes:
+     * they get the plain reaction.
+     *
+     * @return 'up'|'down'|null
+     */
+    protected function voteFor(Reaction $reaction, Post $post, User $actor): ?string
+    {
+        // Guests can be granted the vote permission, but a vote needs a user id.
+        if (!$this->extensions->isEnabled('fof-gamification') || $actor->isGuest()) {
+            return null;
+        }
+
+        $vote = match ($reaction->identifier) {
+            $this->settings->get('fof-reactions.convertToUpvote')   => 'up',
+            $this->settings->get('fof-reactions.convertToDownvote') => 'down',
+            default                                                 => null,
+        };
+
+        if ($vote === 'down' && $this->settings->get('fof-gamification.upVotesOnly')) {
+            return null;
+        }
+
+        return $vote && $actor->can('canSeeVotes', $post) && $actor->can('vote', $post) ? $vote : null;
+    }
+
+    /**
+     * Choosing the mapped reaction again takes the vote back, as it would unreact.
+     *
+     * @param 'up'|'down' $vote
+     *
+     * @return bool false when the vote was taken back
+     */
+    protected function castVote(string $vote, Reaction $reaction, Post $post, User $actor): bool
+    {
+        $gamification = resolve(GamificationPostFields::class);
+
+        $current = Vote::build($post, $actor);
+        $takeBack = $vote === 'up' ? $current->isUpvote() : $current->isDownvote();
+
+        if (!$takeBack) {
+            $this->validateReaction($reaction, (string) $reaction->id);
+        }
+
+        // vote() leaves the rate limit to its caller.
+        if ($this->settings->get('fof-gamification.rateLimit')) {
+            $gamification->assertNotFlooding($actor);
+        }
+
+        $gamification->vote($post, $takeBack ? null : $vote, $actor);
+
+        return !$takeBack;
+    }
+
+    /**
+     * Keeps the row with a null reaction_id, so a repeated unreact finds it again. Only a reaction
+     * that was actually there is removed and dispatched.
+     */
+    protected function removeReaction(PostReaction|PostAnonymousReaction|null $postReaction, Post $post, User $actor): void
+    {
+        if ($postReaction && $postReaction->reaction_id !== null) {
+            $postReaction->reaction_id = null;
+            $postReaction->save();
+
+            $this->events->dispatch(new PostWasUnreacted($post, $postReaction, $actor));
         }
     }
 
