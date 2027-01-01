@@ -38,14 +38,6 @@ export default function reactToPost(post, reaction, loading) {
         }
       }
 
-      if (
-        (app.forum.data.relationships.ranks !== undefined &&
-          (app.forum.attribute('ReactionConverts')[0] === reaction || app.forum.attribute('ReactionConverts')[1] === reaction)) ||
-        (post.data.relationships.likes !== undefined && app.forum.attribute('ReactionConverts')[2] === reaction)
-      ) {
-        app.alerts.show({ type: 'warning' }, app.translator.trans('fof-reactions.forum.warning', { reaction }));
-      }
-
       m.redraw();
     })
     .catch((err) => {

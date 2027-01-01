@@ -54,7 +54,8 @@
             "optional-dependencies": [
                 "flarum/audit",
                 "flarum/messages",
-                "flarum/realtime"
+                "flarum/realtime",
+                "fof/gamification"
             ],
             "icon": {
                 "name": "far fa-smile",
@@ -104,7 +105,8 @@
         "flarum/likes": "^2.1.0",
         "flarum/messages": "^2.1.0",
         "flarum/phpstan": "^2.1.0",
-        "flarum/tags": "^2.1.0"
+        "flarum/tags": "^2.1.0",
+        "fof/gamification": "^2.0.0"
     },
     "minimum-stability": "dev",
     "prefer-stable": true
